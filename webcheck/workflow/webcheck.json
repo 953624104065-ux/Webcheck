@@ -1,0 +1,230 @@
+{
+  "name": "webcheck",
+  "nodes": [
+    {
+      "parameters": {
+        "url": "https://github.com/",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "text"
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        -576,
+        32
+      ],
+      "id": "78d1f2a5-f3f4-4f43-8ef1-9d9bc52380a2",
+      "name": "HTTP Request"
+    },
+    {
+      "parameters": {
+        "jsCode": "const responseTime = $json[\"response_time\"];\nlet health = \"OK\";\n\nif (responseTime > 3) {\n  health = \"SLOW\";\n}\n\nreturn [{ health }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -512,
+        -208
+      ],
+      "id": "40914e60-f096-4401-b30d-bda561103d2e",
+      "name": "Code in JavaScript"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "a2b9e3b7-bc61-42cb-aae2-a4066175fa04",
+              "leftValue": "={{ $json.health }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        -304,
+        48
+      ],
+      "id": "b9e3c62a-3984-426a-9e6f-7bff346eea59",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "e1bf3fa5-ff52-4ac4-98e5-73750f39af5d",
+              "name": "health",
+              "value": "={{ $json.health }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -160,
+        -208
+      ],
+      "id": "b9edebfa-3d52-488b-871e-11feaa455812",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "cf5e3e5b-1fc7-42e2-b960-f743fe1cda67",
+              "name": "health",
+              "value": "={{ $json.health }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -16,
+        64
+      ],
+      "id": "85ce5830-1511-4e77-bef9-f243f7a844d8",
+      "name": "Edit Fields1"
+    },
+    {
+      "parameters": {
+        "sendTo": "jeyapriyakumar02@gmail.com",
+        "subject": "⚠ System Problem Detected",
+        "message": "={{ $json.health }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        128,
+        -208
+      ],
+      "id": "fd134a06-6f5e-4c21-85fc-405328f6a89b",
+      "name": "Send a message",
+      "webhookId": "d54928ea-7b55-48b7-9935-79ec065ac759",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "BQ40BjhSWc289bZB",
+          "name": "Gmail account 3"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -768,
+        -208
+      ],
+      "id": "7c9f5dee-f309-4ac7-980e-8dbba6edbe41",
+      "name": "When clicking ‘Execute workflow’",
+      "executeOnce": true
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Edit Fields1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "36e5ae67-145e-49ca-bb08-951c65ee3685",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "bb6334fd8cb860ce8a690290fbe4a9b1796427ac9e04510409e248b574fac50d"
+  },
+  "id": "HhWxjrBpayYd7vEX",
+  "tags": []
+}
